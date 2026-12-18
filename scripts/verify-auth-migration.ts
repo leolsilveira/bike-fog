@@ -250,7 +250,7 @@ test('4. Mock GoTrue HTTP (127.0.0.1:0): signUp sem confirmação automática, d
   assert.equal(mapAuthError(r3.error), 'Muitas tentativas seguidas. Aguarde um momento e tente novamente.');
 });
 
-test('5. Live Supabase (lugwebngeyadfrqoapsg): signInWithPassword, inspectCloudState e update profile seguro', async (t) => {
+test('5. Live Supabase: signInWithPassword, inspectCloudState e update profile seguro', async (t) => {
   if (!SUPABASE_URL || !SUPABASE_KEY || !TEST_USER_A_EMAIL || !TEST_USER_A_PASSWORD) {
     t.skip('Credenciais TEST_USER_A_* ausentes em .env.local');
     return;

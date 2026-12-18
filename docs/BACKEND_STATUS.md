@@ -1,11 +1,13 @@
 # Estado do Backend e Integração — Desbrava
 
-**Última atualização:** 2026-11-21 (verificação final do POC ponta a ponta — M1 a M5 concluídos na branch `react-native`)
+**Última atualização:** 2026-11-22 (backend reimplantado no novo projeto `hrynpmsbgrgfqkvqmsgd` e verificado ao vivo)
 
 > [!NOTE]
 > **Estado atual: POC funcional de ponta a ponta.** Login/cadastro por email e senha (ou Modo Convidado), sincronização de perfil, XP, moedas, atividades, névoa, cidades, capturas e conquistas com o Supabase, aba **Social** (amigos + rankings) e aba **Loja** (cosméticos + boosters).
 >
 > **Verificação final (2026-11-21):** `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build:web` ✅ · `scripts/verify-store.ts` ao vivo 4/4 ✅ · smoke check no Chrome headless (tela inicial com "Entrar / Criar conta", sem erros de runtime) ✅
+>
+> **Reimplantação (2026-11-22):** migrações `0001`–`0009` aplicadas no projeto `hrynpmsbgrgfqkvqmsgd` (conteúdo conferido por MD5 contra `supabase/migrations/`) e Edge Function `verify-activity` publicada. Suítes ao vivo: `verify-supabase-backend` 9/9 ✅ · `verify-auth-migration` 5/5 ✅ · `verify-social` 2/2 ✅ · `verify-store` 4/4 ✅ · `test-achievements` 7/7 ✅ · `verify-sync-core` 5/6 (o teste 6 falha só quando roda depois de `verify-supabase-backend`, que deixa `user_fog_state` sem o arquivo `fog.bin.gz` correspondente; rode-o antes ou limpe `user_fog_state` dos usuários de teste).
 >
 > **Para testar no celular:** `expo-secure-store` e `expo-crypto` são módulos nativos novos — gere um novo Development Build (`npx expo run:ios` ou `npx eas-cli@latest build --profile development`) antes de abrir o app; o build antigo não traz esses módulos.
 
@@ -21,10 +23,10 @@ Este documento acompanha o que já está implantado no Supabase, o que já exist
 
 ---
 
-## 1. O que está implantado no Supabase (`lugwebngeyadfrqoapsg`)
+## 1. O que está implantado no Supabase (`hrynpmsbgrgfqkvqmsgd`)
 
-- **Projeto:** `lugwebngeyadfrqoapsg` (região `eu-west-1`, PostgreSQL 17.12)
-- **URL:** `https://lugwebngeyadfrqoapsg.supabase.co`
+- **Projeto:** `hrynpmsbgrgfqkvqmsgd` (PostgreSQL 17.12). O projeto anterior, `lugwebngeyadfrqoapsg`, deixou de ser usado.
+- **URL:** `https://hrynpmsbgrgfqkvqmsgd.supabase.co`
 - **Migrações aplicadas (`0001`–`0009` em `supabase/migrations/`):**
   - `0001_extensions_and_core_tables` — extensão `pg_trgm` no schema `extensions`, schema `private` e 11 tabelas em `public` com índices.
   - `0002_auth_trigger_and_rls` — trigger `on_auth_user_created` (`private.handle_new_user`), triggers de proteção e RLS nas 11 tabelas.
@@ -71,7 +73,7 @@ Este documento acompanha o que já está implantado no Supabase, o que já exist
 
 ### Edge Function e Seed da Loja
 
-- **Edge Function `verify-activity`** (`status: ACTIVE`, versão `3`, `verify_jwt = false` com validação interna via `auth.getUser(token)`): lê a trilha `.bin.gz` no bucket `activity-tracks`, valida assinatura gzip/formato, aplica paridade matemática e regras anti-cheat em `supabase/functions/verify-activity/{index.ts, validator.ts, gameMath.ts}` e chama `commit_verified_activity_v2`.
+- **Edge Function `verify-activity`** (`status: ACTIVE`, versão `1` no projeto novo, `verify_jwt = false` com validação interna via `auth.getUser(token)`): lê a trilha `.bin.gz` no bucket `activity-tracks`, valida assinatura gzip/formato, aplica paridade matemática e regras anti-cheat em `supabase/functions/verify-activity/{index.ts, validator.ts, gameMath.ts}` e chama `commit_verified_activity_v2`.
 - **Seed `store_items`** (`0005_seed_store_items.sql`): **19 itens** ativos em pt-BR — 16 cosméticos permanentes (`character`: Kenji, Maya, Zeca; `hat`: Boné Retrô, Gorro Urbano, Coroa do Desbravador; `glasses`: Óculos Aviador, Viseira Neon; `bike`: Quadro Carbono, Bike Dourada; `shoe`: Tênis Turbo Coral, Tênis Relâmpago; `pet`: Doguinho Caramelo, Gatinho da Névoa; `color`: Paleta Cyber Neon, Paleta Aurora Real) e 3 boosters consumíveis (`boost_xp_2x`, `boost_fog_wide`, `boost_coins_2x`, empilháveis até 10 unidades).
 
 ---
@@ -80,7 +82,7 @@ Este documento acompanha o que já está implantado no Supabase, o que já exist
 
 - **Concluído — M1 (`design-backend`):**
   - Especificação completa em `docs/design/003-supabase-backend.md` e ADR em `docs/decisions/003-supabase-backend-and-offline-sync.md`.
-  - Migrações `0001`–`0009` e Edge Function `verify-activity` versionadas em `supabase/` e implantadas no projeto `lugwebngeyadfrqoapsg`.
+  - Migrações `0001`–`0009` e Edge Function `verify-activity` versionadas em `supabase/` e implantadas no projeto `hrynpmsbgrgfqkvqmsgd`.
   - Dependências Expo SDK 57 instaladas em `package.json`: `@supabase/supabase-js`, `expo-secure-store`, `expo-crypto` e `expo-linking` (com plugin `expo-secure-store` configurado em `app.json`).
   - Template de variáveis de ambiente em `.env.example` e script de verificação de backend em `scripts/verify-supabase-backend.ts`.
 - **Concluído — M2 (`supabase-sync-core`):**
@@ -88,7 +90,7 @@ Este documento acompanha o que já está implantado no Supabase, o que já exist
   - Cliente Supabase singleton: `src/services/supabase.ts` (`isSupabaseConfigured()`, `requireSupabase()`, `getSupabaseSession()`, `getSupabaseUser()`, lifecycle de `autoRefreshToken` no `AppState` nativo e boot seguro no Modo Convidado quando sem env).
   - Motor de sincronização bidirecional: `src/services/syncCore.ts` (puro/testável no Node) e `src/services/sync.ts` (hooks no app): `syncProfile`, `syncActivity` (trilha `.bin.gz` via `activity-tracks` + Edge Function `verify-activity` + reconciliação autoritativa), `syncFog` (snapshot `DSBF` gzipado em `fog-snapshots` com `cacheControl: '0'`/`cacheNonce` + `upsert_fog_state` e retry com `fog.merge` em conflitos), `syncCitiesAndCaptures` (preservando `user_captures.is_verified = true`), `syncAchievements` (`claim_achievement`), `pushAllLocalToCloud`, `pullCloudToLocal` e auto-sync não-bloqueante ao hidratar, finalizar atividade ao vivo, importar GPX, editar perfil/configurações ou desbloquear conquistas.
   - Adaptações no estado e matemática do jogo: guarda polar em `src/game/geo.ts` (`|lat| <= 85.05112878`, `r <= 1024`), `fog.merge()` com remapeamento de `cityIds` em `src/game/fog.ts`, rastreio de `coinsByKind` e ações de reconciliação (`setSyncState`, `reconcileVerifiedActivity`, `applyCloudSnapshot`) em `src/game/store.ts` e `src/game/types.ts`, estado `fog:sync` e boot hook em `src/game/persist.ts` e auto-sync após importação GPX em `src/game/activitiesTransfer.ts`.
-  - Verificação: `scripts/verify-sync-core.ts` (testes unitários + integração ao vivo contra `lugwebngeyadfrqoapsg`), `scripts/test-achievements.ts`, `npm run typecheck`, `npm run lint` e `npm run build:web` passando.
+  - Verificação: `scripts/verify-sync-core.ts` (testes unitários + integração ao vivo contra `hrynpmsbgrgfqkvqmsgd`), `scripts/test-achievements.ts`, `npm run typecheck`, `npm run lint` e `npm run build:web` passando.
 - **Concluído — M3 (`auth-migration-ui`):**
   - Autenticação e perfil (`src/services/authCore.ts`, `src/services/auth.ts`): `signInWithEmail`, `signUpWithEmail`, `sendPasswordReset`, `signOutAndReset`, `initAuthListener`, `updateProfileSettings`, validação/sugestão de `@username` (`^[a-z0-9_]{3,24}$`) e mensagens de erro mapeadas em pt-BR.
   - Migração local ↔ nuvem (`src/services/migrationCore.ts`, `src/services/migration.ts`): inspeção de estado local vs nuvem (`profiles`, `activities`, `user_fog_state`), envio automático para conta nova, substituição automática para aparelho vazio e diálogo de conflito (`MigrationModal` com **Mesclar progresso** e **Manter apenas a nuvem**, com correção de persistência de `fog:v2` após `wipeAll()` em `src/game/persist.ts`).
@@ -105,7 +107,7 @@ Este documento acompanha o que já está implantado no Supabase, o que já exist
   - Cosméticos em pixel art e mapa (`src/sprites/icons.ts`, `src/sprites/characters.ts`, `src/sprites/avatar.ts`, `src/services/syncCore.ts`, `map-runtime/` + `src/map/mapHtml.generated.ts`): suporte opcional a `AvatarConfig.cosmetics` (`hat`, `glasses`, `bike`, `shoe`, `pet`, `color`) renderizado no mesmo pipeline tanto nos sprites da interface quanto no mapa em WebView/iframe, com validação estrita em `isValidAvatarConfig`.
   - Boosters no gameplay (`src/game/types.ts`, `src/game/store.ts`, `src/game/tracker.ts`): estado em tempo real `activeBoosters`, vínculo automático de `boostUsageIds` na atividade ao vivo (`startActivity` / `addActiveBooster` / `finishActivity`) com reconciliação na `verify-activity`, multiplicador de raio `boost_fog` em `effectiveRevealRadius` (1:1 com o servidor), multiplicador `boost_xp` e prévia `boost_coins` mantendo `live.coinsValue` no valor base para paridade com `coinsByKind`.
   - Interface e navegação (`src/ui/screens/ShopScreen.tsx`, `src/ui/components/Hud.tsx`, `src/map/sync.ts`, `App.tsx`): nova aba **Loja** (`tab-shop`) na `TabBar`, estado Convidado com CTA de login (`auth-open-btn`), banner de erro/offline (`store-offline-error`), prévia do avatar equipado, filtros de catálogo (`shop-item-<id>`, `shop-buy-btn`) e seção **Mochila · Boosters** com contagem regressiva e ativação online (`inventory-booster-<id>`, `booster-activate-btn`).
-  - Verificação: `npm run build:map`, `scripts/verify-store.ts` (unitário + integração ao vivo contra `lugwebngeyadfrqoapsg`), `scripts/test-achievements.ts`, `scripts/verify-sync-core.ts`, `scripts/verify-auth-migration.ts`, `scripts/verify-social.ts`, `npm run typecheck`, `npm run lint`, `npm run build:web` e smoke check no Chrome headless contra `dist/`.
+  - Verificação: `npm run build:map`, `scripts/verify-store.ts` (unitário + integração ao vivo contra `hrynpmsbgrgfqkvqmsgd`), `scripts/test-achievements.ts`, `scripts/verify-sync-core.ts`, `scripts/verify-auth-migration.ts`, `scripts/verify-social.ts`, `npm run typecheck`, `npm run lint`, `npm run build:web` e smoke check no Chrome headless contra `dist/`.
 
 ---
 
@@ -127,9 +129,10 @@ Para priorizar o app funcionando de ponta a ponta com integração online direta
    ```bash
    cp .env.example .env.local
    ```
-   Preencha `.env.local` com os valores do projeto `lugwebngeyadfrqoapsg`:
-   - `EXPO_PUBLIC_SUPABASE_URL=https://lugwebngeyadfrqoapsg.supabase.co`
+   Preencha `.env.local` com os valores do projeto `hrynpmsbgrgfqkvqmsgd`:
+   - `EXPO_PUBLIC_SUPABASE_URL=https://hrynpmsbgrgfqkvqmsgd.supabase.co`
    - `EXPO_PUBLIC_SUPABASE_ANON_KEY=<sua-chave-publicavel-ou-anon>`
+   - Para os `scripts/verify-*.ts` ao vivo: `TEST_USER_A_EMAIL`, `TEST_USER_A_PASSWORD`, `TEST_USER_B_EMAIL` e `TEST_USER_B_PASSWORD` de duas contas já confirmadas (hoje `desbrava.teste.a@example.com` e `desbrava.teste.b@example.com`, criadas direto no Postgres para não disparar e-mail). Rode cada suíte com `node --experimental-strip-types --no-warnings --test scripts/<suite>.ts`.
 
 2. **Instalar dependências (também gera o mapa embutido via `postinstall`):**
    ```bash

@@ -83,7 +83,7 @@ test('1. socialCore: busca, links de convite, parse de avatar e erros em pt-BR',
   );
 });
 
-test('2. Live Supabase (lugwebngeyadfrqoapsg): busca, amizades, bloqueio e rankings com 2 usuários', async (t) => {
+test('2. Live Supabase: busca, amizades, bloqueio e rankings com 2 usuários', async (t) => {
   if (
     !SUPABASE_URL ||
     !SUPABASE_KEY ||

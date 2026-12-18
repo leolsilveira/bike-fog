@@ -10,6 +10,7 @@
     "backgroundColor": "#1d1730",
     "ios": {
       "bundleIdentifier": "com.leolsilveira.desbrava.app",
+      "appleTeamId": "S2X8Y33N4C",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

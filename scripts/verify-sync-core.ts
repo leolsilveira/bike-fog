@@ -436,7 +436,7 @@ test('5. avatar_config: pullCloudToLocal rejeita {} / malformado e syncProfile e
   useGame.getState().resetProgress();
 });
 
-test('6. Integração ao vivo no Supabase (lugwebngeyadfrqoapsg): syncProfile, syncActivity, syncCitiesAndCaptures, syncFog, syncAchievements, pullCloudToLocal', async (t) => {
+test('6. Integração ao vivo no Supabase: syncProfile, syncActivity, syncCitiesAndCaptures, syncFog, syncAchievements, pullCloudToLocal', async (t) => {
   assert.ok(SUPABASE_URL && SUPABASE_KEY, 'EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY necessárias');
 
   let adminClient: SupabaseClient | null = null;

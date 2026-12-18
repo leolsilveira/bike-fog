@@ -28,5 +28,11 @@ src/map/mapHtml.generated.ts
 *.pem
 
 npm-debug.*
+.env
 .env*.local
 *.tsbuildinfo
+
+# Claude Code (configuração e skills locais)
+.claude/
+.mcp.json
+skills-lock.json

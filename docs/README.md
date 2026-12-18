@@ -4,7 +4,7 @@
 
 ## Status de Implementação
 
-- [Estado do Backend no Supabase e Integração do App](./BACKEND_STATUS.md) — inventário do que já está implantado no Supabase (`lugwebngeyadfrqoapsg`), marcos no app, itens adiados e guia de execução local.
+- [Estado do Backend no Supabase e Integração do App](./BACKEND_STATUS.md) — inventário do que já está implantado no Supabase (`hrynpmsbgrgfqkvqmsgd`), marcos no app, itens adiados e guia de execução local.
 
 ## Design Docs
 

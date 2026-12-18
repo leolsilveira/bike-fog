@@ -352,7 +352,7 @@ test('3. Gameplay de Boosters: boostUsageIds no store, base coinsByKind parity e
   fog.clear();
 });
 
-test('4. Live Supabase (lugwebngeyadfrqoapsg): catálogo, inventário, saldo insuficiente e syncProfile com cosméticos', async (t) => {
+test('4. Live Supabase: catálogo, inventário, saldo insuficiente e syncProfile com cosméticos', async (t) => {
   if (!SUPABASE_URL || !SUPABASE_KEY || !TEST_USER_A_EMAIL || !TEST_USER_A_PASSWORD) {
     t.skip('Credenciais TEST_USER_A_* ausentes em .env.local');
     return;
